@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YOLO 人体检测</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>&#x1f464; YOLO 人体检测</h1>
+    <p>上传图片，AI 自动检测并标注人体位置</p>
+  </header>
+
+  <main>
+    <!-- Upload zone -->
+    <section class="upload-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <div class="upload-content" id="uploadContent">
+        <div class="upload-icon">&#x1f4f7;</div>
+        <p class="upload-text">拖拽图片到此处，或 <span class="link-text" id="browseBtn">点击浏览</span></p>
+        <p class="upload-hint">支持 JPG、PNG、WebP，最大 10 MB</p>
+      </div>
+    </section>
+
+    <!-- Preview -->
+    <section class="preview-section" id="previewSection" hidden>
+      <img id="previewImg" alt="预览">
+      <button class="btn btn-primary" id="detectBtn">开始检测</button>
+    </section>
+
+    <!-- Loading -->
+    <section class="loading-section" id="loadingSection" hidden>
+      <div class="spinner"></div>
+      <p>正在运行 YOLO 模型检测中…</p>
+    </section>
+
+    <!-- Results -->
+    <section class="results-section" id="resultsSection" hidden>
+      <div class="badge" id="faceBadge">0 个人体</div>
+      <img id="resultImg" alt="检测结果">
+      <div class="meta">
+        <span>耗时 <strong id="elapsedMs">-</strong></span>
+      </div>
+      <button class="btn btn-secondary" id="newImageBtn">再测一张</button>
+    </section>
+
+    <!-- Error -->
+    <section class="error-banner" id="errorBanner" hidden></section>
+  </main>
+
+  <footer>
+    <p>基于 <a href="https://docs.ultralytics.com" target="_blank">Ultralytics YOLO11</a> &middot; Flask + OpenCV</p>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

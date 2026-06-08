@@ -1,0 +1,11 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Runtime data
+uploads/
+results/
+
+# YOLO model (~6 MB)
+*.pt
