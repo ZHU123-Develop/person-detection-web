@@ -9,45 +9,119 @@
 <body>
   <header>
     <h1>&#x1f464; YOLO 人体检测</h1>
-    <p>上传图片，AI 自动检测并标注人体位置</p>
+    <p>上传图片 / 拍照，AI 自动检测并标注人体位置</p>
+    <button class="theme-toggle" id="themeToggle" title="切换主题">&#x1f319;</button>
   </header>
 
-  <main>
-    <!-- Upload zone -->
-    <section class="upload-zone" id="dropZone">
-      <input type="file" id="fileInput" accept="image/*" hidden>
-      <div class="upload-content" id="uploadContent">
-        <div class="upload-icon">&#x1f4f7;</div>
-        <p class="upload-text">拖拽图片到此处，或 <span class="link-text" id="browseBtn">点击浏览</span></p>
-        <p class="upload-hint">支持 JPG、PNG、WebP，最大 10 MB</p>
-      </div>
-    </section>
+  <div class="app-layout">
+    <!-- ======== Main Column ======== -->
+    <div class="main-col">
 
-    <!-- Preview -->
-    <section class="preview-section" id="previewSection" hidden>
-      <img id="previewImg" alt="预览">
-      <button class="btn btn-primary" id="detectBtn">开始检测</button>
-    </section>
+      <!-- Upload zone -->
+      <section class="card">
+        <div class="card-body">
+          <!-- Input mode tabs -->
+          <div class="input-tabs">
+            <button class="input-tab active" data-mode="upload">&#x1f4c1; 上传</button>
+            <button class="input-tab" data-mode="camera">&#x1f4f7; 拍照</button>
+          </div>
 
-    <!-- Loading -->
-    <section class="loading-section" id="loadingSection" hidden>
-      <div class="spinner"></div>
-      <p>正在运行 YOLO 模型检测中…</p>
-    </section>
+          <!-- Upload mode -->
+          <div id="uploadMode">
+            <div class="upload-zone" id="dropZone">
+              <input type="file" id="fileInput" accept="image/*" multiple hidden>
+              <div class="upload-content" id="uploadContent">
+                <div class="upload-icon">&#x1f4f7;</div>
+                <p class="upload-text">拖拽图片到此处，或 <span class="link-text" id="browseBtn">点击浏览</span></p>
+                <p class="upload-hint">支持 JPG、PNG、WebP，最大 10 MB（可多选）</p>
+              </div>
+            </div>
 
-    <!-- Results -->
-    <section class="results-section" id="resultsSection" hidden>
-      <div class="badge" id="faceBadge">0 个人体</div>
-      <img id="resultImg" alt="检测结果">
-      <div class="meta">
-        <span>耗时 <strong id="elapsedMs">-</strong></span>
-      </div>
-      <button class="btn btn-secondary" id="newImageBtn">再测一张</button>
-    </section>
+            <!-- Batch file list -->
+            <div class="file-list" id="fileList" hidden></div>
+            <div id="batchActions" hidden style="text-align:center;margin-top:.75rem;">
+              <button class="btn btn-primary" id="batchDetectBtn">&#x1f50d; 批量检测</button>
+              <button class="btn btn-secondary btn-sm" id="clearFilesBtn">清除列表</button>
+            </div>
+          </div>
 
-    <!-- Error -->
-    <section class="error-banner" id="errorBanner" hidden></section>
-  </main>
+          <!-- Camera mode -->
+          <div id="cameraMode" hidden>
+            <div class="camera-section">
+              <video id="cameraVideo" autoplay playsinline></video>
+              <div class="camera-actions">
+                <button class="btn btn-primary" id="captureBtn">&#x1f4f7; 拍照检测</button>
+                <button class="btn btn-secondary" id="cameraStopBtn">停止摄像头</button>
+              </div>
+              <p class="upload-hint" style="margin-top:.5rem">点击"拍照检测"截取当前画面进行识别</p>
+            </div>
+          </div>
+
+          <!-- Confidence slider -->
+          <div class="conf-control">
+            <div class="conf-label">
+              <span>置信度阈值</span>
+              <span id="confValue">0.50</span>
+            </div>
+            <input type="range" id="confSlider" min="0.1" max="0.9" step="0.05" value="0.5">
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview -->
+      <section class="preview-section" id="previewSection" hidden>
+        <img id="previewImg" alt="预览">
+        <div class="preview-actions">
+          <button class="btn btn-primary" id="detectBtn">&#x1f50d; 开始检测</button>
+          <button class="btn btn-secondary btn-sm" id="cancelPreviewBtn">取消</button>
+        </div>
+      </section>
+
+      <!-- Loading -->
+      <section class="loading-section" id="loadingSection" hidden>
+        <div class="spinner"></div>
+        <p id="loadingText">正在运行 YOLO 模型检测中…</p>
+        <div class="loading-progress" id="loadingProgress" hidden></div>
+        <button class="btn btn-secondary btn-sm" id="cancelDetectBtn" style="margin-top:.75rem">取消检测</button>
+      </section>
+
+      <!-- Results -->
+      <section class="results-section" id="resultsSection" hidden>
+        <span class="badge success" id="faceBadge">0 个人体</span>
+        <img id="resultImg" alt="检测结果">
+        <div class="meta" id="metaArea">
+          <span class="meta-item">&#x23f1; 耗时 <strong id="elapsedMs">-</strong></span>
+          <span class="meta-item">&#x1f3af; 阈值 <strong id="resultConf">-</strong></span>
+          <span class="meta-item">&#x1f4ca; 检测框 <strong id="resultBoxes">-</strong></span>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-primary" id="downloadImgBtn">&#x1f4e5; 下载图片</button>
+          <button class="btn btn-secondary" id="downloadJsonBtn">&#x1f4cb; 导出 JSON</button>
+          <button class="btn btn-secondary" id="downloadCsvBtn">&#x1f4c4; 导出 CSV</button>
+        </div>
+        <button class="btn btn-secondary" id="newImageBtn">&#x1f504; 再测一张</button>
+      </section>
+
+      <!-- Error banner -->
+      <section class="error-banner" id="errorBanner" hidden></section>
+    </div>
+
+    <!-- ======== Side Column (History) ======== -->
+    <div class="side-col">
+      <section class="card">
+        <div class="card-header">
+          <span>&#x1f4cb; 检测历史</span>
+          <button class="btn btn-sm btn-outline" id="clearHistoryBtn" hidden>清空</button>
+        </div>
+        <div class="history-panel" id="historyPanel">
+          <div class="history-empty" id="historyEmpty">
+            <p>暂无检测记录</p>
+            <p style="font-size:.75rem;margin-top:.25rem">检测完成后自动保存</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <footer>
     <p>基于 <a href="https://docs.ultralytics.com" target="_blank">Ultralytics YOLO11</a> &middot; Flask + OpenCV</p>

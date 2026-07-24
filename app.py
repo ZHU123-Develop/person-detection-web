@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-import os, sys
+import os, sys, threading
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
 import uuid
@@ -42,13 +42,16 @@ _MAGIC_BYTES = {
 # YOLO model cache — loaded lazily on first detection
 # ---------------------------------------------------------------------------
 _model = None
+_model_lock = threading.Lock()
 
 
 def get_model() -> YOLO:
-    """Return the cached YOLO model, downloading/loading it on first call."""
+    """Return the cached YOLO model, downloading/loading it on first call (thread-safe)."""
     global _model
     if _model is None:
-        _model = YOLO(str(BASE_DIR / "yolo11n.pt"))  # ~6 MB, fast inference
+        with _model_lock:
+            if _model is None:  # double-check after acquiring lock
+                _model = YOLO(str(BASE_DIR / "yolo11n.pt"))  # ~6 MB, fast inference
     return _model
 
 
@@ -71,8 +74,12 @@ def _validate_image_content(data: bytes) -> bool:
     return False
 
 
-def _run_detection(image_bytes: bytes):
+def _run_detection(image_bytes: bytes, conf: float = 0.5):
     """Run YOLO person detection on raw image bytes.
+
+    Args:
+        image_bytes: Raw image file bytes.
+        conf: Confidence threshold (0.0–1.0).
 
     Returns (detections: list[dict], annotated_image_path: str).
     """
@@ -83,8 +90,8 @@ def _run_detection(image_bytes: bytes):
     if img is None:
         raise ValueError("Unable to decode image")
 
-    # Run inference
-    results = model(img, verbose=False)
+    # Run inference with given confidence threshold
+    results = model(img, verbose=False, conf=conf)
 
     persons = []
     annotated = img.copy()
@@ -175,11 +182,18 @@ def detect():
     if not _validate_image_content(image_bytes):
         return jsonify({"success": False, "error": "File is not a valid image"}), 400
 
+    # Confidence threshold (default 0.5)
+    try:
+        conf = float(request.form.get("conf", 0.5))
+        conf = max(0.01, min(0.99, conf))
+    except (TypeError, ValueError):
+        conf = 0.5
+
     start = time.time()
     try:
-        persons, annotated_rel = _run_detection(image_bytes)
-    except Exception:
-        return jsonify({"success": False, "error": "Detection failed — try another image"}), 500
+        persons, annotated_rel = _run_detection(image_bytes, conf=conf)
+    except Exception as e:
+        return jsonify({"success": False, "error": f"Detection failed — {str(e)}"}), 500
 
     elapsed = time.time() - start
 
@@ -193,6 +207,7 @@ def detect():
         "detections": persons,
         "annotated_image": f"/{annotated_rel}",
         "elapsed_ms": round(elapsed * 1000, 1),
+        "conf_used": conf,
     })
 
 
