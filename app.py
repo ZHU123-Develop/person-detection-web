@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-import os, sys, threading
+import sys, threading
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
 import uuid
@@ -29,14 +29,6 @@ app = Flask(__name__, static_folder="static", template_folder="templates")
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-
-# File "magic bytes" for validation — maps extension → expected leading bytes
-_MAGIC_BYTES = {
-    "jpg": b"\xff\xd8\xff",
-    "jpeg": b"\xff\xd8\xff",
-    "png": b"\x89PNG\r\n\x1a\n",
-    "webp": b"RIFF",
-}
 
 # ---------------------------------------------------------------------------
 # YOLO model cache — loaded lazily on first detection
@@ -138,11 +130,10 @@ def _run_detection(image_bytes: bytes, conf: float = 0.5):
 
 
 # ---------------------------------------------------------------------------
-# Periodic cleanup — keep at most N newest files in results/ and uploads/
+# Periodic cleanup — keep at most N newest files in results/
 # ---------------------------------------------------------------------------
 
 _MAX_RESULTS = 50          # keep at most this many result images
-_MAX_UPLOADS = 20           # keep at most this many uploaded files
 
 
 def _cleanup_dir(directory: Path, max_count: int) -> None:
@@ -197,9 +188,8 @@ def detect():
 
     elapsed = time.time() - start
 
-    # Clean up result & upload dirs (keep only the newest N files)
+    # Clean up result dir (keep only the newest N files)
     _cleanup_dir(RESULTS_DIR, _MAX_RESULTS)
-    _cleanup_dir(UPLOAD_DIR, _MAX_UPLOADS)
 
     return jsonify({
         "success": True,

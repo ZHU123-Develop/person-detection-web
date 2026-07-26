@@ -47,7 +47,9 @@ python -m venv venv
 
 首次运行时 YOLO11n 模型会自动下载（约 6 MB），保存在 `~/.config/Ultralytics/` 目录下。
 
-> 项目中已包含预下载的模型文件 `yolo11n.pt`，模型会自动读取该文件，无需额外配置。
+> 项目根目录也提供了预下载的模型文件 `yolo11n.pt`（约 5.4 MB），模型会自动读取该文件，无需额外下载。
+>
+> **注意：** 该模型文件被 `.gitignore` 忽略，不会提交到 Git 仓库。如果 clone 项目后没有该文件，应用会自动从 Ultralytics 官网下载。
 
 #### 2. 启动服务
 
@@ -81,16 +83,17 @@ Model loaded. Flask running at http://127.0.0.1:5000
 person-detection-web/
 ├── app.py                  # Flask 后端：路由、YOLO 检测管道
 ├── requirements.txt        # Python 依赖声明
-├── yolo11n.pt              # YOLO11 Nano 模型 (~6 MB)
+├── yolo11n.pt              # YOLO11 Nano 模型（~5.4 MB，gitignored）
+├── .gitignore              # Git 忽略规则
 ├── README.md               # 项目文档
 ├── templates/
 │   └── index.html          # 前端页面
 ├── static/
 │   ├── style.css           # 页面样式（含暗黑模式）
 │   └── script.js           # 前端交互逻辑（所有功能）
-├── uploads/                # 运行时：上传的原始图片
-├── results/                # 运行时：标注后的结果图片
-└── venv/                   # Python 虚拟环境
+├── uploads/                # 运行时：上传的原始图片（gitignored）
+├── results/                # 运行时：标注后的结果图片（gitignored）
+└── venv/                   # Python 虚拟环境（gitignored）
 ```
 
 ## API 接口
